@@ -1,15 +1,19 @@
 #!/bin/sh
 # toli installer: clones a tagged toli release into a directory you choose.
 #
-#   curl -fsSL https://yuyudhan.github.io/toli/install | sh
-#   curl -fsSL https://raw.githubusercontent.com/yuyudhan/toli/main/install.sh | sh   (the same script)
+#   git clone --quiet --depth 1 git@gitlab-ssh.int.signzy.io:sunrise-projects/toli.git /tmp/toli-installer &&
+#     sh /tmp/toli-installer/install.sh; rm -rf /tmp/toli-installer
 #   sh install.sh [--dir <path>] [--version vX.Y.Z] [--yes]
 #
-# The release repository is TOLI_REPO_URL (environment) or the public repository below. Answers are read from
-# /dev/tty, so the piped form still asks.
+# The release repository is TOLI_REPO_URL (environment) or toli's home repository below (Signzy-internal: the machine
+# needs its own GitLab ssh key). Answers are read from /dev/tty.
 set -eu
 
-TOLI_REPO_URL="${TOLI_REPO_URL:-https://github.com/yuyudhan/toli}"
+TOLI_HOME_REPO="git@gitlab-ssh.int.signzy.io:sunrise-projects/toli.git"
+TOLI_REPO_URL="${TOLI_REPO_URL:-$TOLI_HOME_REPO}"
+# A first connection to the GitLab host accepts its host key instead of failing without a terminal to ask on.
+GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o StrictHostKeyChecking=accept-new}"
+export GIT_SSH_COMMAND
 
 usage() {
     cat <<'EOF'
